@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manohar AI Studio | Resume Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f2f4ff;--card:#fff;--ink:#171a3d;--muted:#5a5f85;--line:#d9dcf5;--brand:#4338ca;--ok:#06603f;--okbg:#d5f7e6;--warn:#8a3b00;--warnbg:#ffe8cc;--mark:#ffe14d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1026;--card:#181b3a;--ink:#eef0ff;--muted:#adb2da;--line:#31356a;--brand:#a5a0ff;--ok:#9ff0c8;--okbg:#10402e;--warn:#ffd3a1;--warnbg:#4a2a0d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,.score{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+header{background:#2e2a86;color:#fff;padding:56px 20px 110px}
+header div{max-width:860px;margin:auto}
+h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1.05;margin:0;max-width:12ch}
+h1 span{background:var(--mark);color:#171a3d;padding:0 .15em;box-decoration-break:clone}
+header p{font-size:1.15rem;max-width:44ch;color:#dcdcff}
+h2{font-size:1.25rem;margin:0 0 10px}
+main{max-width:860px;margin:-70px auto 0;padding:0 20px 40px}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+#form{padding:28px;box-shadow:0 18px 40px #17174026}
+label{display:block;margin-bottom:18px;font-weight:600}
+input,textarea{display:block;width:100%;margin-top:6px;padding:12px;font:inherit;font-weight:400;background:transparent;color:inherit;border:1.5px solid var(--line);border-radius:9px}
+.drop{position:relative;display:block;text-align:center;margin-top:6px;padding:34px 16px;border:2px dashed var(--brand);border-radius:12px;background:var(--bg);color:var(--muted)}
+.drop input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+.drop:focus-within,.drop:hover{border-style:solid}
+.drop strong{display:block;color:var(--brand);font-size:1.15rem}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button{width:100%;padding:14px;margin-top:8px;font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;background:#4338ca;color:#fff}
+button:hover{background:#372fb0}button:disabled{opacity:.65;cursor:wait}
+summary{cursor:pointer;font-weight:600}
+.chip{display:inline-block;padding:5px 14px;margin:4px;border-radius:30px;font-weight:600;background:var(--okbg);color:var(--ok)}
+.miss{background:var(--warnbg);color:var(--warn)}
+.ring{width:190px;height:190px;margin:8px auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--v)*1%),var(--line) 0)}
+.score{width:150px;height:150px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:2.6rem}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:.9rem}
+#msg{color:var(--warn);background:var(--warnbg);padding:12px;border-radius:9px}
+#msg:empty,[hidden]{display:none!important}
+:root{color-scheme:light;--bg:#f4f6f2;--card:#fff;--ink:#17271f;--muted:#65736b;--line:#dce4dd;--brand:#176447;--ok:#176447;--okbg:#e6f4eb;--warn:#8a3b21;--warnbg:#fff0e8;--mark:#d5f27a}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'DM Sans',system-ui,sans-serif}
+h1,h2,.score{font-family:Manrope,system-ui,sans-serif}
+header{background:linear-gradient(115deg,#103b2c,#195b41);padding:0 24px 76px}
+header div{max-width:1120px}
+.topbar{min-height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff24}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font-family:Manrope,system-ui,sans-serif;font-size:1rem;font-weight:800;letter-spacing:-.03em}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--mark);color:#104b36;font-size:1.15rem}
+.brand small{display:block;color:#c5d8ce;font:600 .62rem/1.2 'DM Sans',sans-serif;letter-spacing:.13em}
+.topbar-note{display:flex;align-items:center;gap:9px;color:#d5e5dc;font-size:.86rem}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 4px #d5f27a24}
+.hero{padding:52px 0 0}
+.eyebrow{margin:0 0 12px;color:#bfd6ca;font-size:.75rem;font-weight:700;letter-spacing:.14em}
+h1{max-width:15ch;font-size:clamp(2.45rem,6vw,4.2rem);line-height:1.06;letter-spacing:-.055em}
+h1 span{background:none;color:var(--mark);padding:0}
+.hero-copy{max-width:56ch;margin:18px 0 0;color:#d5e5dc;font-size:1.08rem}
+.hero-steps{display:flex;flex-wrap:wrap;gap:10px 24px;margin:26px 0 0;padding:0;list-style:none;color:#edf5f0;font-size:.88rem}
+.hero-steps li{display:flex;align-items:center;gap:9px}
+.step-number{width:23px;height:23px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:50%;font-size:.72rem}
+main{max-width:1120px;margin:-28px auto 0;padding:0 24px 64px}
+.layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,68px);align-items:start}
+.guide{padding:42px 0 0}
+.guide-kicker{color:var(--brand);font-size:.73rem;font-weight:700;letter-spacing:.13em}
+.guide h2{max-width:14ch;margin:10px 0 12px;font-size:clamp(1.7rem,3vw,2.25rem);line-height:1.18;letter-spacing:-.045em}
+.guide>p{max-width:40ch;margin:0;color:var(--muted)}
+.guide-list{display:grid;gap:18px;margin:28px 0;padding:0;list-style:none}
+.guide-list li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.guide-icon{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--brand);font-size:.78rem;font-weight:700}
+.guide-list strong{display:block;font-size:.93rem}
+.guide-list li span:last-child{display:block;color:var(--muted);font-size:.85rem}
+.privacy-note{display:flex;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#ffffffa8;color:var(--muted);font-size:.82rem}
+.privacy-note strong{color:var(--ink)}
+.privacy-note p{margin:0}
+.card,details{border-radius:18px}
+#form{padding:clamp(22px,3vw,34px);box-shadow:0 18px 50px #173a2712}
+.form-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
+.form-heading .eyebrow{margin-bottom:5px;color:var(--brand)}
+.form-heading h2{margin:0;font-size:1.55rem;letter-spacing:-.04em}
+.form-heading .muted{margin:4px 0 0}
+.required-note{white-space:nowrap;color:var(--muted);font-size:.75rem}
+label{font-weight:700;font-size:.91rem}
+input,textarea{padding:13px 14px;font:inherit;font-size:1rem;font-weight:400;background:#fff;color:var(--ink);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#98a49c}
+textarea{resize:vertical;min-height:156px}
+.drop{display:flex;min-height:130px;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:18px;border:1.5px dashed #9bb9a7;border-radius:13px;background:#f8faf7;color:var(--muted);font-size:.83rem;font-weight:400;transition:border-color .15s,background .15s}
+.drop:focus-within,.drop:hover{border-color:var(--brand);border-style:dashed;background:#f1f7f2}
+.drop strong{color:var(--brand);font-size:.98rem}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid #17644740;outline-offset:2px}
+button{min-height:50px;padding:12px 16px;font-weight:700;border-radius:11px;background:var(--brand);transition:background .15s,transform .15s}
+button:hover{background:#104b36}
+button:active{transform:translateY(1px)}
+.chip{padding:6px 12px;font-size:.88rem}
+.ring{width:174px;height:174px}
+.score{width:138px;height:138px;font-size:2.5rem;font-weight:800;letter-spacing:-.06em}
+.muted{font-size:.88rem}
+#msg{margin:12px 0 0;padding:12px 14px;font-size:.9rem}
+#out{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:28px;scroll-margin-top:20px}
+#out .score-card{grid-column:1/-1}
+#out .card,#out details{min-width:0;overflow-wrap:anywhere}
+#out h2{font-size:1.08rem}
+#out details{align-self:start}
+#out ul{padding-left:22px}
+#out textarea{min-height:280px}
+#out>button{width:auto}
+@media(max-width:760px){
+  header{padding:0 22px 62px}
+  .hero{padding-top:40px}
+  main{padding-right:22px;padding-left:22px}
+  .layout{grid-template-columns:1fr;gap:24px}
+  .guide{padding-top:22px}
+  .guide h2{max-width:22ch}
+  .guide-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .guide-list li{grid-template-columns:30px 1fr;gap:8px}
+  .guide-icon{width:29px;height:29px}
+  .privacy-note{max-width:560px}
+}
+@media(max-width:540px){
+  header{padding:0 18px 54px}
+  .topbar{min-height:68px}
+  .topbar-note{font-size:.76rem}
+  .hero{padding-top:34px}
+  h1{font-size:clamp(2.25rem,11vw,3.2rem)}
+  .hero-copy{font-size:1rem}
+  .hero-steps{display:grid;gap:9px;margin-top:22px}
+  main{padding:0 16px 40px}
+  .layout{gap:16px}
+  .guide{padding-top:20px}
+  .guide-list{grid-template-columns:1fr;gap:12px;margin:20px 0}
+  .guide-list li{grid-template-columns:32px 1fr;gap:10px}
+  #form{padding:21px 18px;border-radius:16px}
+  .form-heading{display:block;margin-bottom:20px}
+  .required-note{display:block;margin-top:10px}
+  input,textarea{padding:12px;font-size:16px}
+  .drop{min-height:118px}
+  #out{grid-template-columns:minmax(0,1fr);gap:0;margin-top:20px}
+  #out .score-card{grid-column:auto}
+  #out .card,#out details{padding:18px}
+  .ring{width:158px;height:158px}
+  .score{width:126px;height:126px;font-size:2.2rem}
+  #out>button{width:100%}
+}
+@media(max-width:400px){.topbar-note{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="brand" href="/" aria-label="Manohar AI Studio home"><span class="brand-mark">M</span><span>Manohar AI Studio<small>RESUME ANALYZER</small></span></a>
+    <span class="topbar-note"><span class="status-dot"></span> Your career, considered</span>
+  </div>
+  <div class="hero">
+    <p class="eyebrow">A THOUGHTFUL NEXT STEP FOR YOUR CAREER</p>
+    <h1>Make your next move <span>with confidence.</span></h1>
+    <p class="hero-copy">See how your experience lines up with the role and get practical ideas to make your resume stronger.</p>
+    <ol class="hero-steps">
+      <li><span class="step-number">1</span> Add your resume</li>
+      <li><span class="step-number">2</span> Share the job description</li>
+      <li><span class="step-number">3</span> Get your review</li>
+    </ol>
+  </div>
+</header>
+<main class="workspace">
+<div class="layout">
+  <aside class="guide">
+    <span class="guide-kicker">YOUR CAREER TOOLKIT</span>
+    <h2>Good applications start with a clear story.</h2>
+    <p>Get a focused review of your resume against the role you want, then decide what to improve.</p>
+    <ol class="guide-list">
+      <li><span class="guide-icon">01</span><span><strong>Choose your resume</strong><span>Use a text-based PDF up to 5 MB.</span></span></li>
+      <li><span class="guide-icon">02</span><span><strong>Paste the full job post</strong><span>Include responsibilities and qualifications.</span></span></li>
+      <li><span class="guide-icon">03</span><span><strong>Review your results</strong><span>Use the suggestions as a starting point.</span></span></li>
+    </ol>
+    <div class="privacy-note"><span class="guide-icon" aria-hidden="true">i</span><p><strong>A note on your information</strong><br>Your resume and email are sent to the configured analysis service and an AI provider to create your report.</p></div>
+  </aside>
+<form id="form" class="card">
+  <div class="form-heading"><div><p class="eyebrow">START YOUR REVIEW</p><h2>Tell us about the role</h2><p class="muted">A few details are all we need to get started.</p></div><span class="required-note">* Required fields</span></div>
+  <label for="file">Resume<span class="drop"><strong id="fname">Choose a PDF or drop it here</strong><span>PDF only · Maximum file size 5 MB</span><input type="file" id="file" name="resume" accept="application/pdf" aria-label="Choose your resume PDF" required></span></label>
+  <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+  <label for="job-description">Job description<textarea id="job-description" name="job_description" rows="6" minlength="30" required placeholder="Paste the job title, responsibilities, and qualifications here..."></textarea></label>
+  <button id="go">Review my resume</button>
+  <p id="msg" role="alert" aria-live="polite"></p>
+</form>
+<section id="out" aria-live="polite" hidden></section>
+</div>
+</main>
+<script>
+const WEBHOOK_URL = 'http://localhost:5678/webhook/resume-analyzer';
+const LISTS = { matching_skills:'Matching skills', missing_skills:'Missing skills', technical_skills:'Technical skills', experience_analysis:'Experience analysis', education_analysis:'Education analysis', project_analysis:'Project analysis', strengths:'Strengths', weaknesses:'Weaknesses', ats_keywords:'ATS keywords', suggestions:'Improvement suggestions' };
+const PARTS = [['Technical skills','skill_score',40],['Experience','experience_score',25],['Projects','project_score',15],['Education','education_score',10],['ATS keywords','keyword_score',10]];
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+
+function normalize(raw) {
+  let r = Array.isArray(raw) ? raw[0] : raw;
+  if (r && 'output' in r && !('success' in r)) {
+    r = typeof r.output === 'string' ? JSON.parse(r.output.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '')) : r.output;
+  }
+  if (!r || typeof r !== 'object') throw new Error('Unexpected response from the server.');
+  if (r.success !== true) throw new Error(r.recommendation || r.summary || 'Resume analysis failed.');
+  if (typeof r.match_score !== 'number' || r.match_score < 0 || r.match_score > 100) throw new Error('The AI returned an invalid match score.');
+  r.match_score = Math.round(r.match_score);
+  for (const k in LISTS) r[k] = [].concat(r[k] || []).map(x => typeof x === 'string' ? x : JSON.stringify(x));
+  return r;
+}
+
+function save(blob, name) {
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function makePdf(r, resume) {
+  const doc = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  let y = 20;
+  const write = (text, size = 11, bold = false) => {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size);
+    const clean = String(text).replace(/₹/g, 'Rs. ').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-');
+    for (const line of doc.splitTextToSize(clean, 174)) {
+      if (y > 280) { doc.addPage(); y = 20; }
+      doc.text(line, 18, y); y += size * 0.5;
+    }
+  };
+  const section = (title, body) => { y += 4; write(title, 13, true); [].concat(body).forEach(t => write(Array.isArray(body) ? '• ' + t : t)); };
+  write('AI RESUME ANALYSIS REPORT', 18, true);
+  write('Candidate: ' + (r.candidate_name || 'Not specified'));
+  write('Target role: ' + (r.target_role || 'Not specified'));
+  write('Estimated match score (AI estimate): ' + r.match_score + '/100');
+  section('Summary', r.summary || 'Not available');
+  for (const k in LISTS) section(LISTS[k], r[k]);
+  section('Rewritten resume', resume || 'Not available');
+  section('Recommendation', r.recommendation || 'Not available');
+  doc.save('AI_Resume_Analysis_Report.pdf');
+}
+
+function card(title, ...children) {
+  const c = el('div', null, 'card'); c.append(el('h2', title), ...children); return c;
+}
+
+function render(r) {
+  const out = $('out'); out.replaceChildren();
+  const ring = el('div', null, 'ring'); ring.style.setProperty('--v', r.match_score); ring.append(el('div', r.match_score + '%', 'score'));
+  const top = card('Your match score', ring, el('p', 'This is an AI estimate, not an official ATS score.', 'muted')); top.classList.add('center', 'score-card'); out.append(top);
+  if (PARTS.some(p => p[1] in r)) {
+    const d = el('details'); d.append(el('summary', 'How the score is calculated'), ...PARTS.map(([l, k, m]) => el('p', `${l}: ${r[k] || 0}/${m}`))); out.append(d);
+  }
+  out.append(card('Candidate', el('p', 'Name: ' + (r.candidate_name || 'Not specified')), el('p', 'Target role: ' + (r.target_role || 'Not specified'))));
+  out.append(card('Professional summary', el('p', r.summary || 'Not available')));
+  for (const k of ['matching_skills', 'missing_skills'])
+    out.append(card(LISTS[k], ...(r[k].length ? r[k].map(s => el('span', s, k === 'missing_skills' ? 'chip miss' : 'chip')) : [el('p', 'None found')])));
+  Object.keys(LISTS).slice(2).forEach(k => {
+    const d = el('details'), ul = el('ul'); ul.append(...(r[k].length ? r[k] : ['Nothing to show.']).map(t => el('li', t)));
+    d.append(el('summary', LISTS[k]), ul); out.append(d);
+  });
+  const area = el('textarea'); area.rows = 18; area.value = r.rewritten_resume || '';
+  if (area.value) {
+    const txt = el('button', 'Download rewritten resume (TXT)');
+    txt.onclick = () => save(new Blob([area.value], { type: 'text/plain' }), 'Rewritten_Resume.txt');
+    out.append(card('Rewritten ATS resume', area, txt, el('p', 'Check every detail before you use it.', 'muted')));
+  }
+  out.append(card('Final recommendation', el('p', r.recommendation || 'No recommendation available.')));
+  const pdf = el('button', 'Download full report (PDF)');
+  pdf.onclick = () => window.jspdf ? makePdf(r, area.value) : $('msg').textContent = 'The PDF library did not load. Refresh and try again.';
+  const again = el('button', 'Analyze another resume');
+  again.onclick = () => { out.hidden = true; $('form').reset(); scrollTo(0, 0); };
+  out.append(pdf, again);
+  out.hidden = false;
+  out.scrollIntoView();
+}
+
+$('file').onchange = e => $('fname').textContent = e.target.files[0]?.name || 'Drop your PDF here or tap to choose';
+$('form').onreset = () => $('fname').textContent = 'Drop your PDF here or tap to choose';
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const data = new FormData(e.target), file = data.get('resume'), msg = $('msg');
+  msg.textContent = ''; $('out').hidden = true;
+  if (file.size > 5 * 1024 * 1024) return msg.textContent = 'Choose a PDF smaller than 5 MB.';
+  if (data.get('job_description').trim().length < 30) return msg.textContent = 'Paste the complete job description.';
+  $('go').disabled = true; $('go').textContent = 'Reviewing your resume...';
+  try {
+    const res = await fetch(WEBHOOK_URL, { method: 'POST', body: data, signal: AbortSignal.timeout(240000) });
+    if (!res.ok) throw new Error(`The server returned error ${res.status}. Try again later.`);
+    render(normalize(await res.json()));
+  } catch (err) {
+    msg.textContent = err.name === 'TimeoutError' ? 'The request timed out. Try again.'
+      : err instanceof TypeError ? 'Could not reach the analysis service. Check your connection and try again.'
+      : err.message;
+  } finally {
+    $('go').disabled = false; $('go').textContent = 'Review my resume';
+  }
+};
+</script>
+</body>
+</html>
