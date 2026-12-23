@@ -71,6 +71,12 @@ If n8n is hosted elsewhere, set `N8N_WEBHOOK_URL` to the active workflow's produ
 
 Open the local Streamlit URL printed in the terminal (usually `http://localhost:8501`).
 
+## GitHub Pages preview
+
+The static resume analyzer is available from the repository root at `index.html` and is published through GitHub Pages. It provides a frontend preview only until a production n8n webhook is configured.
+
+To enable resume analysis, set `WEBHOOK_URL` in `resume-analyzer.html` to the active workflow's public HTTPS production URL. Do not use `localhost` in a public site. GitHub Pages only hosts static files; it does not run the Streamlit app or n8n workflow.
+
 ## Project Files
 
 | Path | Description |

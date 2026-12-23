@@ -78,6 +78,8 @@ main{max-width:1120px;margin:-28px auto 0;padding:0 24px 64px}
 .form-heading .eyebrow{margin-bottom:5px;color:var(--brand)}
 .form-heading h2{margin:0;font-size:1.55rem;letter-spacing:-.04em}
 .form-heading .muted{margin:4px 0 0}
+.service-notice{margin:0 0 20px;padding:12px 14px;border-left:3px solid var(--brand);border-radius:8px;background:#f1f7f2;color:var(--muted);font-size:.85rem}
+.service-notice strong{color:var(--ink)}
 .required-note{white-space:nowrap;color:var(--muted);font-size:.75rem}
 label{font-weight:700;font-size:.91rem}
 input,textarea{padding:13px 14px;font:inherit;font-size:1rem;font-weight:400;background:#fff;color:var(--ink);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
@@ -148,7 +150,7 @@ button:active{transform:translateY(1px)}
 <header>
   <div class="topbar">
     <a class="brand" href="/" aria-label="Manohar AI Studio home"><span class="brand-mark">M</span><span>Manohar AI Studio<small>RESUME ANALYZER</small></span></a>
-    <span class="topbar-note"><span class="status-dot"></span> Your career, considered</span>
+    <span class="topbar-note"><span class="status-dot"></span> Preview · analysis not connected</span>
   </div>
   <div class="hero">
     <p class="eyebrow">A THOUGHTFUL NEXT STEP FOR YOUR CAREER</p>
@@ -176,6 +178,7 @@ button:active{transform:translateY(1px)}
   </aside>
 <form id="form" class="card">
   <div class="form-heading"><div><p class="eyebrow">START YOUR REVIEW</p><h2>Tell us about the role</h2><p class="muted">A few details are all we need to get started.</p></div><span class="required-note">* Required fields</span></div>
+  <p class="service-notice"><strong>Preview only.</strong> Resume analysis will be available after the production n8n webhook is connected.</p>
   <label for="file">Resume<span class="drop"><strong id="fname">Choose a PDF or drop it here</strong><span>PDF only · Maximum file size 5 MB</span><input type="file" id="file" name="resume" accept="application/pdf" aria-label="Choose your resume PDF" required></span></label>
   <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
   <label for="job-description">Job description<textarea id="job-description" name="job_description" rows="6" minlength="30" required placeholder="Paste the job title, responsibilities, and qualifications here..."></textarea></label>
@@ -186,7 +189,7 @@ button:active{transform:translateY(1px)}
 </div>
 </main>
 <script>
-const WEBHOOK_URL = 'http://localhost:5678/webhook/resume-analyzer';
+const WEBHOOK_URL = '';
 const LISTS = { matching_skills:'Matching skills', missing_skills:'Missing skills', technical_skills:'Technical skills', experience_analysis:'Experience analysis', education_analysis:'Education analysis', project_analysis:'Project analysis', strengths:'Strengths', weaknesses:'Weaknesses', ats_keywords:'ATS keywords', suggestions:'Improvement suggestions' };
 const PARTS = [['Technical skills','skill_score',40],['Experience','experience_score',25],['Projects','project_score',15],['Education','education_score',10],['ATS keywords','keyword_score',10]];
 const $ = id => document.getElementById(id);
@@ -268,8 +271,8 @@ function render(r) {
   out.scrollIntoView();
 }
 
-$('file').onchange = e => $('fname').textContent = e.target.files[0]?.name || 'Drop your PDF here or tap to choose';
-$('form').onreset = () => $('fname').textContent = 'Drop your PDF here or tap to choose';
+$('file').onchange = e => $('fname').textContent = e.target.files[0]?.name || 'Choose a PDF or drop it here';
+$('form').onreset = () => $('fname').textContent = 'Choose a PDF or drop it here';
 
 $('form').onsubmit = async e => {
   e.preventDefault();
@@ -277,6 +280,7 @@ $('form').onsubmit = async e => {
   msg.textContent = ''; $('out').hidden = true;
   if (file.size > 5 * 1024 * 1024) return msg.textContent = 'Choose a PDF smaller than 5 MB.';
   if (data.get('job_description').trim().length < 30) return msg.textContent = 'Paste the complete job description.';
+  if (!WEBHOOK_URL) return msg.textContent = 'This preview is not connected to the analysis service yet. Configure the production n8n webhook to enable analysis.';
   $('go').disabled = true; $('go').textContent = 'Reviewing your resume...';
   try {
     const res = await fetch(WEBHOOK_URL, { method: 'POST', body: data, signal: AbortSignal.timeout(240000) });
